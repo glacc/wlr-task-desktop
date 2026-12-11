@@ -562,7 +562,7 @@ static void desktop_icon_may_render_content(struct desktop_icon *desktop_icon, s
 
 static void desktop_icon_manage_post_update(struct desktop_icon *desktop_icon)
 {
-    desktop_icon->reload_icon_from_toplevel_handle = false;
+    // TODO: is something needed here?
 }
 
 #pragma endregion

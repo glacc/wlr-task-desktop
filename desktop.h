@@ -138,6 +138,8 @@ struct desktop
     bool no_layer_surface_yet;
     bool damaged;
 
+    bool size_changed;
+
     bool removed;
 };
 

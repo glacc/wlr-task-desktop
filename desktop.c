@@ -298,7 +298,9 @@ static void desktop_icon_manage_position_may_recalculation(struct desktop_icon *
     // !recalculate_position_when_minimize also means user had dragged the icon so memorize it
     bool recalculate_position = false;
     
-    if (desktop->dpi_changed && desktop_icon->recalculate_position_when_minimize)
+    if (desktop->size_changed && desktop_icon->recalculate_position_when_minimize)
+        recalculate_position = true;
+    else if (desktop->dpi_changed && desktop_icon->recalculate_position_when_minimize)
         recalculate_position = true;
     else if (desktop_icon->recalculate_position_when_minimize && desktop_icon->toplevel_handle->minimized_changed && desktop_icon->toplevel_handle->minimized)
         recalculate_position = true;
@@ -1098,15 +1100,27 @@ static void desktop_layer_surface_configure(
 {
     struct desktop *desktop = data;
 
+    uint32_t width_old  = desktop->double_buffer_surface.w;
+    uint32_t height_old = desktop->double_buffer_surface.h;
+
     if (width == 0)
         width = desktop->output_w;
     if (height == 0)
         height = desktop->output_h;
 
-    zwlr_layer_surface_v1_set_size(desktop->zwlr_layer_surface, width, height);
+    bool size_changed = (width_old != width || height_old != height);
 
-    double_buffer_surface_set_size(&desktop->double_buffer_surface, width, height);
-    vector_insert(&desktop->damaged_regions, &(SWRenderBoundI){ 0, 0, width - 1, height - 1 });
+    //zwlr_layer_surface_v1_set_size(desktop->zwlr_layer_surface, width, height);
+    //zwlr_layer_surface_v1_set_size(desktop->zwlr_layer_surface, 0, 0);
+
+    if (!desktop->double_buffer_surface.valid || size_changed)
+    {
+        double_buffer_surface_set_size(&desktop->double_buffer_surface, width, height);
+        desktop->size_changed = true;
+    }
+    
+    if (desktop->double_buffer_surface.valid)
+        vector_insert(&desktop->damaged_regions, &(SWRenderBoundI){ 0, 0, width - 1, height - 1 });
 
     //if (!desktop->wp_viewport)
     //    desktop->wp_viewport = wp_viewporter_get_viewport(wp_viewporter, desktop->double_buffer_surface.wl_surface);
@@ -1115,9 +1129,10 @@ static void desktop_layer_surface_configure(
     zwlr_layer_surface_v1_ack_configure(desktop->zwlr_layer_surface, serial);
 
     debug_printf(
-        "desktop of output '%s' layer surface configure w=%u, h=%u\n",
+        "desktop of output '%s' layer surface configure w=%u, h=%u, serial=%u\n",
         debug_str_nullable(desktop->output_name),
-        width, height
+        width, height,
+        serial
     );
 }
 
@@ -1584,6 +1599,9 @@ static void desktop_surface_commit(struct desktop *desktop)
 
 static void desktop_manage_post_update(struct desktop *desktop)
 {
+    if (desktop->size_changed)
+        desktop->size_changed = false;
+    
     struct linked_list_iterator iterator_desktop_icons = { };
     struct linked_list_node *desktop_icon_node = NULL;
     linked_list_iterator_init(&iterator_desktop_icons, &desktop->desktop_icons);
@@ -1712,6 +1730,8 @@ void desktops_manage(void)
         }
 
         desktop_manage_desktop_icon_removal(desktop);
+
+        desktop_manage_post_update(desktop);
     }
 }
 

@@ -42,6 +42,45 @@
             ]
         },
         {
+            "name": "Debug (make-debug, nested)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/wlr-task-desktop",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [
+                {
+                    "name": "ASAN_OPTIONS",
+                    "value": "abort_on_error=1"
+                },
+                {
+                    "name": "WAYLAND_DISPLAY",
+                    "value": "wayland-1"
+                }
+            ],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "preLaunchTask": "make-debug",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Pass SIGINT to program",
+                    "text": "handle SIGINT nostop pass",
+                    "ignoreFailures": true
+                }
+            ]
+        },
+        {
             "name": "Debug (make-release)",
             "type": "cppdbg",
             "request": "launch",

@@ -1257,7 +1257,7 @@ static void desktop_manage_layer_surface_creation(struct desktop *desktop)
         zwlr_layer_shell,
         desktop->double_buffer_surface.wl_surface,
         desktop->wl_output,
-        ZWLR_LAYER_SHELL_V1_LAYER_BACKGROUND,
+        ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM,
         "desktop"
     );
 
